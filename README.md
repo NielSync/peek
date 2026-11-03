@@ -38,8 +38,8 @@ wrapper — use Gradle 8.14.3+ (AGP 8.12.1, Kotlin 2.2.20).
 
 ## CI
 
-`.github/workflows/build.yml` builds the release APK on demand
-(`workflow_dispatch`) and uploads it as a workflow artifact.
+`.github/workflows/build.yml` builds the release APK on **every push** (and on
+demand via `workflow_dispatch`), then uploads it as a workflow artifact.
 
 ## No backend
 
