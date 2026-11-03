@@ -12,9 +12,11 @@ android {
         applicationId = "com.peek.search"
         minSdk = 26
         targetSdk = 36
-        // Bumped for every delivered build so APKs are trackable.
-        versionCode = 3
-        versionName = "1.2"
+        // Versioning: versionName is the user-facing number shown in Settings (major.minor).
+        // versionCode is Android's internal build counter — incremented with every release,
+        // never displayed.
+        versionCode = 4
+        versionName = "1.3"
     }
 
     buildTypes {

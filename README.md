@@ -49,8 +49,12 @@ analytics, no tracking of its own.
 
 ## Version history
 
-| Version | Code | Notes |
-|---|---|---|
-| 1.2 | 3 | About: open-source entry with repository link |
-| 1.1 | 2 | FAB removed, keyboard/IME fix for AI chat bubbles, dynamic About version |
-| 1.0 | 1 | Initial release: engines, suggestions, widget, region tools |
+| Version | Notes |
+|---|---|
+| 1.3 | Simplified version display — About shows the plain version number |
+| 1.2 | About: open-source entry with repository link |
+| 1.1 | FAB removed, keyboard/IME fix for AI chat bubbles, dynamic About version |
+| 1.0 | Initial release: engines, suggestions, widget, region tools |
+
+Android's internal `versionCode` increments with each release (currently 4)
+and is not shown to users.

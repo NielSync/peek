@@ -47,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import android.os.Build
 import com.peek.search.data.Engines
 import com.peek.search.data.PeekPrefs
 import com.peek.search.data.PrefsRepository
@@ -71,12 +70,7 @@ fun SettingsScreen(
     val versionLabel = remember {
         runCatching {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                info.longVersionCode
-            } else {
-                info.versionCode.toLong()
-            }
-            "Version ${info.versionName} ($code)"
+            info.versionName?.let { "Version $it" }.orEmpty()
         }.getOrDefault("")
     }
     BackHandler(onBack = onBack)
