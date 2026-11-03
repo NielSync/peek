@@ -51,5 +51,6 @@ analytics, no tracking of its own.
 
 | Version | Code | Notes |
 |---|---|---|
+| 1.2 | 3 | About: open-source entry with repository link |
 | 1.1 | 2 | FAB removed, keyboard/IME fix for AI chat bubbles, dynamic About version |
 | 1.0 | 1 | Initial release: engines, suggestions, widget, region tools |

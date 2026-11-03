@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Bumped for every delivered build so APKs are trackable.
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     buildTypes {
