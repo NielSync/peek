@@ -1,53 +1,100 @@
-# Peek — search privately, open outside
+<div align="center">
 
-Peek is a small Material You Android app that fixes a simple annoyance: search
-engine apps trap every link you tap inside their own in-app tabs. In Peek, the
-results come from your chosen engine, but tapping any link hands it straight to
-your external browser.
+# 🔍 Peek
 
-## Features
+**Your search engine, your results — but every link opens in *your* browser.**
 
-- **7 engines, privacy-first** — DuckDuckGo (default), Brave, SearXNG and Qwant,
-  plus Google, Bing and Yandex (badged *not private*)
-- **Live search suggestions** from each engine's own suggestion API, with a
-  recent-searches fallback for engines without a public API
-- **External-browser guarantee** — any link leaving the engine's own domain is
-  opened via an `ACTION_VIEW` intent; long-press a link for open / copy / share
-- **Session isolation** — third-party cookies are always rejected, first-party
-  cookies live for one session only, and cookies, cache and site storage are
-  wiped on engine switch and on exit
-- **Region tools** — one universal region override (no VPN needed), applied
-  through each engine's own URL parameters; persistent by default or
-  per-session
-- **Material You** — dynamic color, full dark mode, M3 search bar / switches /
-  cards, adaptive launcher icon with a themed-icon (monochrome) layer
-- **Home-screen widget** — transparent, monet-tinted frosted search bar
-  (Jetpack Glance) that opens Peek with the keyboard already raised
+[![Build release APK](https://github.com/NielSync/peek/actions/workflows/build.yml/badge.svg)](https://github.com/NielSync/peek/actions/workflows/build.yml)
+![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84)
+![UI](https://img.shields.io/badge/UI-Material%20You-6750A4)
+![Status](https://img.shields.io/badge/status-open%20source%20·%20public%20soon-blue)
 
-## Building
+</div>
 
-Requires JDK 17 and an Android SDK (compileSdk 36).
+## 🤔 Why Peek?
+
+Search engine apps (Bing, Yandex…) are browsers in disguise — and when you tap
+a result, they trap it in an in-app tab instead of opening your browser. Peek
+fixes exactly that:
+
+1. Pick a search engine — privacy-friendly ones first
+2. Search, with live suggestions as you type
+3. Tap any result → **it opens in your external browser. Every time.**
+
+No trapped tabs. No hunting for "open in browser". Just search, tap, go.
+
+## ✨ Features
+
+- 🛡️ **Privacy-first engines** — DuckDuckGo (default), Brave, SearXNG and
+  Qwant, each labeled with what makes it private. Google, Bing and Yandex are
+  there too, clearly badged as *not private* — your call.
+- 💬 **Live suggestions** — type and get suggestions straight from your
+  engine, with your recent searches woven in when an engine doesn't offer a
+  public suggestion API.
+- 🧩 **Home-screen widget** — a clean, transparent, wallpaper-tinted search
+  bar. Tap it and Peek opens with the keyboard already up, ready to type.
+- 🌍 **Region tools** — tell engines you're browsing from another country
+  (GB → US in one tap), no VPN needed. Persistent by default, or reset it
+  automatically when you leave the app.
+- 🧹 **Session isolation** — third-party cookies are always blocked, and
+  cookies, cache and site storage are wiped when you switch engines or leave
+  the app. Engines can't see each other, and nothing sticks around.
+- 🎨 **Material You** — dynamic color that follows your wallpaper, full dark
+  mode, and a proper Material 3 interface: search bar, switches, cards.
+- 🔗 **Link superpowers** — long-press any link to open it externally, copy
+  it, or share it.
+- 🕒 **Recent searches** — a private, on-device list you can clear or disable
+  anytime.
+
+## 🔒 Privacy, in plain words
+
+- Peek has **no ads, no analytics, no accounts, no backend** — there is no
+  server collecting anything, because Peek doesn't run one.
+- Your settings and search history live only on your device.
+- Peek talks **only** to the search engine you picked.
+- Engines see a clean session: no cookies carry over between engines or
+  between visits.
+
+## 🚀 Getting started
+
+1. Grab the latest APK from the
+   [Actions tab](https://github.com/NielSync/peek/actions) — open any green
+   run and download the `peek-release-apk` artifact — or build it yourself
+   (see the end).
+2. Sideload it: tap the APK and allow "install unknown apps" if Android asks.
+3. Optional: long-press your home screen → **Widgets** → **Peek** → place the
+   search bar.
+4. Search, tap, and you're in your browser.
+
+## 📱 Requirements
+
+- Android 8.0 or newer (wallpaper-matching colors arrive on Android 12+)
+
+## 🧰 Tech stack
+
+For the curious — Peek is a small, fully client-side Android app:
+
+- **Kotlin** + **Jetpack Compose** (Material 3)
+- **Jetpack Glance** for the home-screen widget
+- **Jetpack DataStore** for on-device preferences
+- **OkHttp** for the lightweight suggestion lookups
+- Android **WebView** for rendering the engine's results page
+
+<details>
+<summary>🛠️ Build it yourself</summary>
+
+Requires JDK 17, an Android SDK (compileSdk 36) and Gradle 8.14.3+:
 
 ```bash
 gradle assembleRelease
 ```
 
-APK output: `app/build/outputs/apk/release/app-release.apk`, signed with the
-debug keystore for easy sideloading. The project intentionally ships no Gradle
-wrapper — use Gradle 8.14.3+ (AGP 8.12.1, Kotlin 2.2.20).
+The APK lands in `app/build/outputs/apk/release/`. Every push to this
+repository is built automatically by GitHub Actions.
 
-## CI
+</details>
 
-`.github/workflows/build.yml` builds the release APK on **every push** (and on
-demand via `workflow_dispatch`), then uploads it as a workflow artifact.
-
-## No backend
-
-Peek is fully client-side. It talks only to the search engines you choose and
-stores preferences locally (Jetpack DataStore) — no servers, no accounts, no
-analytics, no tracking of its own.
-
-## Version history
+## 🗺️ Version history
 
 | Version | Notes |
 |---|---|
@@ -58,3 +105,11 @@ analytics, no tracking of its own.
 
 Android's internal `versionCode` increments with each release (currently 4)
 and is not shown to users.
+
+---
+
+<div align="center">
+
+If Peek saves you a tap, a ⭐ on the repo helps others find it.
+
+</div>
