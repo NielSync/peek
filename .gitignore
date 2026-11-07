@@ -18,6 +18,10 @@ local.properties
 *.jks
 *.keystore
 
+# Local agent context files — machine- and session-specific, not part of the app
+HANDOFF.md
+AGENTS.md
+
 # Logs and OS noise
 *.log
 .DS_Store
