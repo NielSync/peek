@@ -16,6 +16,7 @@ data class PeekPrefs(
     val engine: SearchEngine = Engines.default,
     val openLinksExternally: Boolean = true,
     val showSuggestions: Boolean = true,
+    val suggestEngineId: String? = null,
     val rememberSearches: Boolean = true,
     val clearWebDataOnExit: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -30,6 +31,7 @@ class PrefsRepository(private val context: Context) {
         val ENGINE = stringPreferencesKey("engine_id")
         val OPEN_EXTERNAL = booleanPreferencesKey("open_links_externally")
         val SHOW_SUGGESTIONS = booleanPreferencesKey("show_suggestions")
+        val SUGGEST_ENGINE = stringPreferencesKey("suggest_engine_id")
         val REMEMBER_SEARCHES = booleanPreferencesKey("remember_searches")
         val CLEAR_WEB_DATA = booleanPreferencesKey("clear_web_data")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -43,6 +45,9 @@ class PrefsRepository(private val context: Context) {
             engine = Engines.byId(p[Keys.ENGINE] ?: Engines.default.id),
             openLinksExternally = p[Keys.OPEN_EXTERNAL] ?: true,
             showSuggestions = p[Keys.SHOW_SUGGESTIONS] ?: true,
+            suggestEngineId = p[Keys.SUGGEST_ENGINE]?.takeIf { id ->
+                Engines.all.any { it.id == id }
+            },
             rememberSearches = p[Keys.REMEMBER_SEARCHES] ?: true,
             clearWebDataOnExit = p[Keys.CLEAR_WEB_DATA] ?: true,
             themeMode = p[Keys.THEME_MODE]?.let { mode ->
@@ -61,6 +66,11 @@ class PrefsRepository(private val context: Context) {
 
     suspend fun setShowSuggestions(value: Boolean) =
         context.dataStore.edit { it[Keys.SHOW_SUGGESTIONS] = value }
+
+    /** null = suggestions follow the selected search engine. */
+    suspend fun setSuggestEngine(id: String?) = context.dataStore.edit {
+        if (id == null) it.remove(Keys.SUGGEST_ENGINE) else it[Keys.SUGGEST_ENGINE] = id
+    }
 
     suspend fun setRememberSearches(value: Boolean) =
         context.dataStore.edit { it[Keys.REMEMBER_SEARCHES] = value }

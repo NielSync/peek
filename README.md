@@ -30,7 +30,10 @@ No trapped tabs. No hunting for "open in browser". Just search, tap, go.
   there too, clearly badged as *not private* — your call.
 - 💬 **Live suggestions** — type and get suggestions straight from your
   engine, with your recent searches woven in when an engine doesn't offer a
-  public suggestion API.
+  public suggestion API. You can even mix and match: search with Qwant while
+  getting Google's suggestions, if you like.
+- ✏️ **Edit-friendly suggestions** — tap the little arrow on a suggestion to
+  drop it into the search bar for tweaking instead of searching it outright.
 - 🧩 **Home-screen widget** — a clean, transparent, wallpaper-tinted search
   bar. Tap it and Peek opens with the keyboard already up, ready to type.
 - 🌍 **Region tools** — tell engines you're browsing from another country
@@ -98,6 +101,7 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.4 | Settings keeps your session; long-press search icon = home; fill arrow on suggestions; mix-and-match suggestion source |
 | 1.3 | Simplified version display — About shows the plain version number |
 | 1.2 | About: open-source entry with repository link |
 | 1.1 | FAB removed, keyboard/IME fix for AI chat bubbles, dynamic About version |

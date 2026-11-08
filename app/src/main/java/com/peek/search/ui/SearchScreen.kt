@@ -1,7 +1,9 @@
 package com.peek.search.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.NorthWest
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.History
@@ -100,6 +103,11 @@ fun SearchScreen(
     onOpenSettings: () -> Unit,
 ) {
     val engine = prefs.engine
+    // Suggestions may come from a different engine than the one being searched
+    // (Settings → Behavior → Suggestion source). Null = follow the search engine.
+    val suggestionEngine = prefs.suggestEngineId
+        ?.let { id -> Engines.all.firstOrNull { it.id == id } }
+        ?: engine
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -138,7 +146,7 @@ fun SearchScreen(
         suggestJob = scope.launch {
             suggestLoading = true
             delay(200) // debounce keystrokes
-            val remote = withContext(Dispatchers.IO) { suggestClient.fetch(engine, newQuery) }
+            val remote = withContext(Dispatchers.IO) { suggestClient.fetch(suggestionEngine, newQuery) }
             val localMatches = if (prefs.rememberSearches) {
                 prefs.recents.filter {
                     it.contains(newQuery, ignoreCase = true) && !remote.contains(it)
@@ -161,6 +169,23 @@ fun SearchScreen(
         searchFocused = false
         hideKeyboard()
         if (prefs.rememberSearches) scope.launch { repository.addRecent(trimmed) }
+    }
+
+    /** Back to the home screen; leaving composition also wipes the web session. */
+    fun goHome() {
+        query = ""
+        submittedQuery = null
+        suggestions = emptyList()
+        suggestLoading = false
+        pageLoading = false
+        linkSheetUrl = null
+        searchFocused = false
+        hideKeyboard()
+    }
+
+    fun focusSearch() {
+        focusRequester.requestFocus()
+        keyboard?.show()
     }
 
     fun openExternal(url: String) {
@@ -212,7 +237,9 @@ fun SearchScreen(
                     focusRequester.requestFocus()
                 },
                 onCollapse = { hideKeyboard() },
-                onOpenSettings = onOpenSettings,
+                onHome = ::goHome,
+                onFocusSearch = ::focusSearch,
+                onOpenSettings = { hideKeyboard(); onOpenSettings() },
             )
 
             AnimatedVisibility(visible = pageLoading) {
@@ -271,6 +298,7 @@ fun SearchScreen(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SearchBarSection(
     query: String,
@@ -286,6 +314,8 @@ private fun SearchBarSection(
     onSubmit: (String) -> Unit,
     onClear: () -> Unit,
     onCollapse: () -> Unit,
+    onHome: () -> Unit,
+    onFocusSearch: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
@@ -310,16 +340,37 @@ private fun SearchBarSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (focused) {
-                    IconButton(onClick = onCollapse) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close search")
+                    // Long-press also jumps home — handy without collapsing first.
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .combinedClickable(
+                                onClick = onCollapse,
+                                onLongClick = onHome,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Close search — long-press to go home",
+                        )
                     }
                 } else {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = null,
-                        tint = onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .combinedClickable(
+                                onClick = onFocusSearch,
+                                onLongClick = onHome,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Search,
+                            contentDescription = "Search — long-press to go home",
+                            tint = onSurfaceVariant,
+                        )
+                    }
                 }
                 BasicTextField(
                     value = query,
@@ -409,7 +460,7 @@ private fun SearchBarSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onSubmit(item.text) }
-                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                                .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -424,7 +475,21 @@ private fun SearchBarSection(
                                 style = MaterialTheme.typography.bodyLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
+                            // Firefox-style fill arrow: pushes the suggestion into
+                            // the search bar for editing instead of searching.
+                            IconButton(
+                                onClick = { onQueryChange(item.text) },
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.NorthWest,
+                                    contentDescription = "Insert suggestion into the search bar",
+                                    tint = onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
                 }
