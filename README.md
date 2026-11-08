@@ -101,6 +101,7 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.5 | Optional auto-show keyboard on the home screen (at launch and after going home) |
 | 1.4 | Settings keeps your session; long-press search icon = home; fill arrow on suggestions; mix-and-match suggestion source |
 | 1.3 | Simplified version display — About shows the plain version number |
 | 1.2 | About: open-source entry with repository link |

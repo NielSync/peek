@@ -134,6 +134,12 @@ fun SettingsScreen(
                 )
             }
             SwitchRow(
+                title = "Auto-show keyboard",
+                supporting = "Raise the keyboard on the home screen — at launch and after going home",
+                checked = prefs.autoKeyboard,
+                onChange = { scope.launch { repository.setAutoKeyboard(it) } },
+            )
+            SwitchRow(
                 title = "Remember searches",
                 supporting = "Keeps a private recent-search list on this device",
                 checked = prefs.rememberSearches,

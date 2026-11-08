@@ -171,6 +171,11 @@ fun SearchScreen(
         if (prefs.rememberSearches) scope.launch { repository.addRecent(trimmed) }
     }
 
+    fun focusSearch() {
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
+
     /** Back to the home screen; leaving composition also wipes the web session. */
     fun goHome() {
         query = ""
@@ -180,12 +185,11 @@ fun SearchScreen(
         pageLoading = false
         linkSheetUrl = null
         searchFocused = false
-        hideKeyboard()
-    }
-
-    fun focusSearch() {
-        focusRequester.requestFocus()
-        keyboard?.show()
+        if (prefs.autoKeyboard) {
+            focusSearch()
+        } else {
+            hideKeyboard()
+        }
     }
 
     fun openExternal(url: String) {
@@ -197,6 +201,16 @@ fun SearchScreen(
     // Widget / external intent: open with the keyboard raised, ready to type.
     LaunchedEffect(focusTrigger) {
         if (focusTrigger > 0) {
+            focusRequester.requestFocus()
+            delay(120)
+            keyboard?.show()
+        }
+    }
+
+    // Fresh start on the home page: raise the keyboard if the user opted in.
+    // Runs once per composition — the settings round-trip doesn't re-trigger it.
+    LaunchedEffect(Unit) {
+        if (prefs.autoKeyboard && submittedQuery == null) {
             focusRequester.requestFocus()
             delay(120)
             keyboard?.show()

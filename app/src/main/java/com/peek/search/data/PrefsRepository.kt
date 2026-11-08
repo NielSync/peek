@@ -17,6 +17,7 @@ data class PeekPrefs(
     val openLinksExternally: Boolean = true,
     val showSuggestions: Boolean = true,
     val suggestEngineId: String? = null,
+    val autoKeyboard: Boolean = true,
     val rememberSearches: Boolean = true,
     val clearWebDataOnExit: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -32,6 +33,7 @@ class PrefsRepository(private val context: Context) {
         val OPEN_EXTERNAL = booleanPreferencesKey("open_links_externally")
         val SHOW_SUGGESTIONS = booleanPreferencesKey("show_suggestions")
         val SUGGEST_ENGINE = stringPreferencesKey("suggest_engine_id")
+        val AUTO_KEYBOARD = booleanPreferencesKey("auto_keyboard")
         val REMEMBER_SEARCHES = booleanPreferencesKey("remember_searches")
         val CLEAR_WEB_DATA = booleanPreferencesKey("clear_web_data")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -48,6 +50,7 @@ class PrefsRepository(private val context: Context) {
             suggestEngineId = p[Keys.SUGGEST_ENGINE]?.takeIf { id ->
                 Engines.all.any { it.id == id }
             },
+            autoKeyboard = p[Keys.AUTO_KEYBOARD] ?: true,
             rememberSearches = p[Keys.REMEMBER_SEARCHES] ?: true,
             clearWebDataOnExit = p[Keys.CLEAR_WEB_DATA] ?: true,
             themeMode = p[Keys.THEME_MODE]?.let { mode ->
@@ -71,6 +74,10 @@ class PrefsRepository(private val context: Context) {
     suspend fun setSuggestEngine(id: String?) = context.dataStore.edit {
         if (id == null) it.remove(Keys.SUGGEST_ENGINE) else it[Keys.SUGGEST_ENGINE] = id
     }
+
+    /** Auto-raise the keyboard on the home screen (launch / after going home). */
+    suspend fun setAutoKeyboard(value: Boolean) =
+        context.dataStore.edit { it[Keys.AUTO_KEYBOARD] = value }
 
     suspend fun setRememberSearches(value: Boolean) =
         context.dataStore.edit { it[Keys.REMEMBER_SEARCHES] = value }
