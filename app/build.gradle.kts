@@ -9,14 +9,16 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.peek.search"
+        // Application ID is the user-facing package identity (NielSync branding).
+        // The code namespace stays com.peek.search — Android allows the two to differ.
+        applicationId = "com.nielsync.peek"
         minSdk = 26
         targetSdk = 36
         // Versioning: versionName is the user-facing number shown in Settings (major.minor).
         // versionCode is Android's internal build counter — incremented with every release,
         // never displayed.
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     buildTypes {
