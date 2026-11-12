@@ -151,9 +151,9 @@ object Engines {
      * Bing mkt/cc=, Google gl/hl=, SearXNG language=, Yandex lang=) and — in
      * No-AI mode — disabling AI features where the engine supports it:
      * DuckDuckGo switches to the dedicated noai.duckduckgo.com endpoint (no
-     * Duck.ai chat) and Google gets web-only results (udm=14) — the permanent
-     * form of the most effective AI-Overview workaround. Brave renders its AI
-     * answer client-side and has no URL switch, so it is unaffected.
+     * Duck.ai chat), Google gets web-only results (udm=14), Brave skips AI via
+     * the client-side !noai query modifier, and Bing drops Copilot via
+     * disablecopilot=1.
      */
     fun searchUrl(
         engine: SearchEngine,
@@ -166,7 +166,9 @@ object Engines {
         } else {
             engine.searchUrlTemplate
         }
-        val base = template.replace("%s", urlEncode(query))
+        // Brave: the client-side !noai modifier skips AI answers for this search.
+        val effectiveQuery = if (noAi && engine.id == "brave") "!noai $query" else query
+        val base = template.replace("%s", urlEncode(effectiveQuery))
         val extras = buildList {
             if (region != null) {
                 when (engine.id) {
@@ -179,8 +181,11 @@ object Engines {
                     "yandex" -> add("lang=${region.language}")
                 }
             }
-            if (noAi && engine.id == "google") {
-                add("udm=14")
+            if (noAi) {
+                when (engine.id) {
+                    "google" -> add("udm=14")
+                    "bing" -> add("disablecopilot=1")
+                }
             }
         }
         return if (extras.isEmpty()) base else "$base&${extras.joinToString("&")}"
