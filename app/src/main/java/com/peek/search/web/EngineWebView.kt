@@ -25,7 +25,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.peek.search.data.Engines
 import com.peek.search.data.SearchEngine
 import java.net.URLDecoder
@@ -54,6 +57,21 @@ fun EngineWebView(
     var lastLoaded by remember(webViewEpoch) { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = canGoBack) { webView?.goBack() }
+
+    // WebView lifecycle hygiene: without onPause/onResume the renderer's timer
+    // queues can stall after the app is restored from memory (low-RAM devices).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> webView?.onResume()
+                Lifecycle.Event.ON_PAUSE -> webView?.onPause()
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     key(webViewEpoch) {
         AndroidView(
