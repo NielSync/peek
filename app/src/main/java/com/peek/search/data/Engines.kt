@@ -70,8 +70,14 @@ object Engines {
             name = "DuckDuckGo",
             searchUrlTemplate = "https://duckduckgo.com/?q=%s",
             suggestUrlTemplate = "https://duckduckgo.com/ac/?q=%s&type=list",
-            // html/lite hosts are used by the No-AI mode's JS-free endpoint.
-            allowHosts = listOf("duckduckgo.com", "duck.co", "html.duckduckgo.com", "lite.duckduckgo.com"),
+            // html/lite/noai hosts are used by the No-AI mode's JS-free endpoint.
+            allowHosts = listOf(
+                "duckduckgo.com",
+                "duck.co",
+                "html.duckduckgo.com",
+                "lite.duckduckgo.com",
+                "noai.duckduckgo.com",
+            ),
             privacyNote = "No tracking, no search profiles",
         ),
         SearchEngine(
@@ -144,9 +150,10 @@ object Engines {
      * engine's own parameters (DuckDuckGo kl=, Brave country=, Qwant locale=,
      * Bing mkt/cc=, Google gl/hl=, SearXNG language=, Yandex lang=) and — in
      * No-AI mode — disabling AI features where the engine supports it:
-     * DuckDuckGo switches to its JS-free HTML endpoint (no Duck.ai chat),
-     * Google gets web-only results (udm=14). Brave renders its AI answer
-     * client-side and has no URL switch, so it is unaffected.
+     * DuckDuckGo switches to the dedicated noai.duckduckgo.com endpoint (no
+     * Duck.ai chat) and Google gets web-only results (udm=14) — the permanent
+     * form of the most effective AI-Overview workaround. Brave renders its AI
+     * answer client-side and has no URL switch, so it is unaffected.
      */
     fun searchUrl(
         engine: SearchEngine,
@@ -155,7 +162,7 @@ object Engines {
         noAi: Boolean = false,
     ): String {
         val template = if (noAi && engine.id == "ddg") {
-            "https://html.duckduckgo.com/html/?q=%s"
+            "https://noai.duckduckgo.com/?q=%s"
         } else {
             engine.searchUrlTemplate
         }

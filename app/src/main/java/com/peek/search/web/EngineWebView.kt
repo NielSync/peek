@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebStorage
@@ -18,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,13 +48,22 @@ fun EngineWebView(
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
-    var lastLoaded by remember { mutableStateOf<String?>(null) }
+    // Bumped when the WebView render process dies (common on low-RAM phones
+    // after the app was backgrounded) — forces a fresh WebView that reloads.
+    var webViewEpoch by remember { mutableIntStateOf(0) }
+    var lastLoaded by remember(webViewEpoch) { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = canGoBack) { webView?.goBack() }
 
-    AndroidView(
-        modifier = Modifier.fillMaxSize(),
-        factory = { ctx ->
+    key(webViewEpoch) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            onRelease = { old ->
+                // Crash recovery keeps the session — no wipe here.
+                old.stopLoading()
+                old.destroy()
+            },
+            factory = { ctx ->
             WebView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -130,12 +142,26 @@ fun EngineWebView(
                         onPageFinished()
                         canGoBack = view.canGoBack()
                     }
+
+                    override fun onRenderProcessGone(
+                        view: WebView,
+                        detail: RenderProcessGoneDetail,
+                    ): Boolean {
+                        // Low-RAM devices kill the WebView render process while the
+                        // app is backgrounded; without recovery the restored app
+                        // shows a dead page and a stuck loading spinner.
+                        canGoBack = false
+                        onPageFinished()
+                        webViewEpoch++
+                        return true
+                    }
                 }
             }.also { webView = it }
-        },
-    )
+            },
+        )
+    }
 
-    LaunchedEffect(url) {
+    LaunchedEffect(url, webViewEpoch) {
         if (url != lastLoaded) {
             lastLoaded = url
             // Scrub the WebView fingerprint: Android silently sends

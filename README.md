@@ -104,6 +104,7 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.8 | No-AI mode uses the dedicated noai.duckduckgo.com endpoint; WebView render-process crash recovery (no more hung loading after restore) |
 | 1.7 | Startpage returns via the Brave-segment URL; "Hide AI features" toggle (DuckDuckGo, Google); widget preview refreshed |
 | 1.6 | Package identity renamed to com.nielsync.peek; CI token least-privilege |
 | 1.5 | Optional auto-show keyboard on the home screen (at launch and after going home) |

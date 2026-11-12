@@ -207,6 +207,15 @@ fun SearchScreen(
         }
     }
 
+    // Watchdog: never let the page spinner spin forever (e.g. a stalled load
+    // after restore). The WebView keeps loading even if we stop showing it.
+    LaunchedEffect(pageLoading) {
+        if (pageLoading) {
+            delay(20_000)
+            pageLoading = false
+        }
+    }
+
     // Fresh start on the home page: raise the keyboard if the user opted in.
     // Runs once per composition — the settings round-trip doesn't re-trigger it.
     LaunchedEffect(Unit) {
