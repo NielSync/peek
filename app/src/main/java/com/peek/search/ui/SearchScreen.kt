@@ -217,7 +217,7 @@ fun SearchScreen(
         }
     }
 
-    val searchUrl = submittedQuery?.let { Engines.searchUrl(engine, it, prefs.region) }
+    val searchUrl = submittedQuery?.let { Engines.searchUrl(engine, it, prefs.region, prefs.noAi) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

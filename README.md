@@ -25,8 +25,8 @@ No trapped tabs. No hunting for "open in browser". Just search, tap, go.
 
 ## ✨ Features
 
-- 🛡️ **Privacy-first engines** — DuckDuckGo (default), Brave, SearXNG and
-  Qwant, each labeled with what makes it private. Google, Bing and Yandex are
+- 🛡️ **Privacy-first engines** — DuckDuckGo (default), Brave, SearXNG, Qwant and
+  Startpage, each labeled with what makes it private. Google, Bing and Yandex are
   there too, clearly badged as *not private* — your call.
 - 💬 **Live suggestions** — type and get suggestions straight from your
   engine, with your recent searches woven in when an engine doesn't offer a
@@ -42,6 +42,9 @@ No trapped tabs. No hunting for "open in browser". Just search, tap, go.
 - 🧹 **Session isolation** — third-party cookies are always blocked, and
   cookies, cache and site storage are wiped when you switch engines or leave
   the app. Engines can't see each other, and nothing sticks around.
+- 🚫 **Hide AI features** — one toggle for web-only results: DuckDuckGo switches
+  to its JavaScript-free results page (no Duck.ai chat) and Google gets plain
+  web results with no AI Overviews.
 - 🎨 **Material You** — dynamic color that follows your wallpaper, full dark
   mode, and a proper Material 3 interface: search bar, switches, cards.
 - 🔗 **Link superpowers** — long-press any link to open it externally, copy
@@ -101,6 +104,8 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.7 | Startpage returns via the Brave-segment URL; "Hide AI features" toggle (DuckDuckGo, Google); widget preview refreshed |
+| 1.6 | Package identity renamed to com.nielsync.peek; CI token least-privilege |
 | 1.5 | Optional auto-show keyboard on the home screen (at launch and after going home) |
 | 1.4 | Settings keeps your session; long-press search icon = home; fill arrow on suggestions; mix-and-match suggestion source |
 | 1.3 | Simplified version display — About shows the plain version number |

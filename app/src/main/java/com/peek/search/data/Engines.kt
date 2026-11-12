@@ -60,9 +60,9 @@ object Engines {
             "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
     /**
-     * Privacy-friendly engines first, then the big trackers. Startpage is excluded
-     * on purpose: its anti-bot wall TLS-fingerprints the WebView and blocks embedded
-     * clients ("verify your request") no matter the cookies/headers we control.
+     * Privacy-friendly engines first, then the big trackers. Startpage uses the
+     * Brave-browser segment URL, which skips the anti-bot verification wall that
+     * blocks the official custom-search URL inside WebViews.
      */
     val all: List<SearchEngine> = listOf(
         SearchEngine(
@@ -70,7 +70,8 @@ object Engines {
             name = "DuckDuckGo",
             searchUrlTemplate = "https://duckduckgo.com/?q=%s",
             suggestUrlTemplate = "https://duckduckgo.com/ac/?q=%s&type=list",
-            allowHosts = listOf("duckduckgo.com", "duck.co"),
+            // html/lite hosts are used by the No-AI mode's JS-free endpoint.
+            allowHosts = listOf("duckduckgo.com", "duck.co", "html.duckduckgo.com", "lite.duckduckgo.com"),
             privacyNote = "No tracking, no search profiles",
         ),
         SearchEngine(
@@ -96,6 +97,14 @@ object Engines {
             suggestUrlTemplate = "https://api.qwant.com/v3/suggest/?q=%s&locale=en_US",
             allowHosts = listOf("qwant.com"),
             privacyNote = "European, no tracking cookies",
+        ),
+        SearchEngine(
+            id = "startpage",
+            name = "Startpage",
+            searchUrlTemplate = "https://www.startpage.com/do/search?q=%s&segment=startpage.brave",
+            suggestUrlTemplate = null, // their suggest API rejects non-browser clients
+            allowHosts = listOf("startpage.com"),
+            privacyNote = "Google results, untracked",
         ),
         SearchEngine(
             id = "google",
@@ -133,22 +142,41 @@ object Engines {
     /**
      * Builds the results URL, applying the universal region override through each
      * engine's own parameters (DuckDuckGo kl=, Brave country=, Qwant locale=,
-     * Bing mkt/cc=, Google gl/hl=, SearXNG language=, Yandex lang=).
+     * Bing mkt/cc=, Google gl/hl=, SearXNG language=, Yandex lang=) and — in
+     * No-AI mode — disabling AI features where the engine supports it:
+     * DuckDuckGo switches to its JS-free HTML endpoint (no Duck.ai chat),
+     * Google gets web-only results (udm=14). Brave renders its AI answer
+     * client-side and has no URL switch, so it is unaffected.
      */
-    fun searchUrl(engine: SearchEngine, query: String, region: Region? = null): String {
-        val base = engine.searchUrlTemplate.replace("%s", urlEncode(query))
-        if (region == null) return base
-        val param = when (engine.id) {
-            "ddg" -> "kl=${region.ddgCode}"
-            "brave" -> "country=${region.braveCountry}"
-            "searxng" -> "language=${region.searxLanguage}"
-            "qwant" -> "locale=${region.qwantLocale}"
-            "google" -> "gl=${region.country}&hl=${region.language}"
-            "bing" -> "mkt=${region.bingMkt}&cc=${region.country}"
-            "yandex" -> "lang=${region.language}"
-            else -> return base
+    fun searchUrl(
+        engine: SearchEngine,
+        query: String,
+        region: Region? = null,
+        noAi: Boolean = false,
+    ): String {
+        val template = if (noAi && engine.id == "ddg") {
+            "https://html.duckduckgo.com/html/?q=%s"
+        } else {
+            engine.searchUrlTemplate
         }
-        return "$base&$param"
+        val base = template.replace("%s", urlEncode(query))
+        val extras = buildList {
+            if (region != null) {
+                when (engine.id) {
+                    "ddg" -> add("kl=${region.ddgCode}")
+                    "brave" -> add("country=${region.braveCountry}")
+                    "searxng" -> add("language=${region.searxLanguage}")
+                    "qwant" -> add("locale=${region.qwantLocale}")
+                    "google" -> add("gl=${region.country}&hl=${region.language}")
+                    "bing" -> add("mkt=${region.bingMkt}&cc=${region.country}")
+                    "yandex" -> add("lang=${region.language}")
+                }
+            }
+            if (noAi && engine.id == "google") {
+                add("udm=14")
+            }
+        }
+        return if (extras.isEmpty()) base else "$base&${extras.joinToString("&")}"
     }
 
     fun suggestUrl(engine: SearchEngine, query: String): String? =

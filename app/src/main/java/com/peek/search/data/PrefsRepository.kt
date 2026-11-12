@@ -18,6 +18,7 @@ data class PeekPrefs(
     val showSuggestions: Boolean = true,
     val suggestEngineId: String? = null,
     val autoKeyboard: Boolean = true,
+    val noAi: Boolean = false,
     val rememberSearches: Boolean = true,
     val clearWebDataOnExit: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -34,6 +35,7 @@ class PrefsRepository(private val context: Context) {
         val SHOW_SUGGESTIONS = booleanPreferencesKey("show_suggestions")
         val SUGGEST_ENGINE = stringPreferencesKey("suggest_engine_id")
         val AUTO_KEYBOARD = booleanPreferencesKey("auto_keyboard")
+        val NO_AI = booleanPreferencesKey("no_ai")
         val REMEMBER_SEARCHES = booleanPreferencesKey("remember_searches")
         val CLEAR_WEB_DATA = booleanPreferencesKey("clear_web_data")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -51,6 +53,7 @@ class PrefsRepository(private val context: Context) {
                 Engines.all.any { it.id == id }
             },
             autoKeyboard = p[Keys.AUTO_KEYBOARD] ?: true,
+            noAi = p[Keys.NO_AI] ?: false,
             rememberSearches = p[Keys.REMEMBER_SEARCHES] ?: true,
             clearWebDataOnExit = p[Keys.CLEAR_WEB_DATA] ?: true,
             themeMode = p[Keys.THEME_MODE]?.let { mode ->
@@ -78,6 +81,10 @@ class PrefsRepository(private val context: Context) {
     /** Auto-raise the keyboard on the home screen (launch / after going home). */
     suspend fun setAutoKeyboard(value: Boolean) =
         context.dataStore.edit { it[Keys.AUTO_KEYBOARD] = value }
+
+    /** Hide AI features where the engine supports a URL switch (DDG, Google). */
+    suspend fun setNoAi(value: Boolean) =
+        context.dataStore.edit { it[Keys.NO_AI] = value }
 
     suspend fun setRememberSearches(value: Boolean) =
         context.dataStore.edit { it[Keys.REMEMBER_SEARCHES] = value }

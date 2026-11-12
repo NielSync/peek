@@ -17,8 +17,8 @@ android {
         // Versioning: versionName is the user-facing number shown in Settings (major.minor).
         // versionCode is Android's internal build counter — incremented with every release,
         // never displayed.
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
     }
 
     buildTypes {

@@ -134,6 +134,13 @@ fun SettingsScreen(
                 )
             }
             SwitchRow(
+                title = "Hide AI features",
+                supporting = "Web-only results on DuckDuckGo and Google — Brave has no " +
+                    "URL switch, so its AI stays",
+                checked = prefs.noAi,
+                onChange = { scope.launch { repository.setNoAi(it) } },
+            )
+            SwitchRow(
                 title = "Auto-show keyboard",
                 supporting = "Raise the keyboard on the home screen — at launch and after going home",
                 checked = prefs.autoKeyboard,
