@@ -135,8 +135,8 @@ fun SettingsScreen(
             }
             SwitchRow(
                 title = "Hide AI features",
-                supporting = "Web-only results on DuckDuckGo and Google — Brave and Bing " +
-                    "have no reliable URL switches",
+                supporting = "Official no-AI routes only: DuckDuckGo (noai endpoint) and " +
+                    "Google (web-only). Brave/Bing: none documented.",
                 checked = prefs.noAi,
                 onChange = { scope.launch { repository.setNoAi(it) } },
             )

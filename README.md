@@ -42,9 +42,12 @@ No trapped tabs. No hunting for "open in browser". Just search, tap, go.
 - 🧹 **Session isolation** — third-party cookies are always blocked, and
   cookies, cache and site storage are wiped when you switch engines or leave
   the app. Engines can't see each other, and nothing sticks around.
-- 🚫 **Hide AI features** — one toggle for web-only results: DuckDuckGo switches
+- 🚫 **Hide AI features** — one toggle, official routes only: DuckDuckGo switches
   to its dedicated no-AI endpoint (no Duck.ai chat) and Google gets plain web
-  results with no AI Overviews.
+  results with no AI Overviews. Engines without an official route are left
+  untouched.
+- ⏳ **Loading animation** — a chatbot-style pulsing indicator replaces the blank
+  screen while slow result pages render.
 - 🎨 **Material You** — dynamic color that follows your wallpaper, full dark
   mode, and a proper Material 3 interface: search bar, switches, cards.
 - 🔗 **Link superpowers** — long-press any link to open it externally, copy
@@ -104,6 +107,7 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.11 | Chatbot-style loading animation replaces the blank screen on slow results; Hide-AI locked to official routes only |
 | 1.10 | Brave/Bing Hide-AI reverted after on-device testing (experience worse); engine change now loads results in the background with WebView lifecycle hygiene |
 | 1.8 | No-AI mode uses the dedicated noai.duckduckgo.com endpoint; WebView render-process crash recovery (no more hung loading after restore) |
 | 1.7 | Startpage returns via the Brave-segment URL; "Hide AI features" toggle (DuckDuckGo, Google); widget preview refreshed |

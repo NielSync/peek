@@ -1,7 +1,16 @@
 package com.peek.search.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -62,6 +71,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -121,6 +131,7 @@ fun SearchScreen(
     var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     var suggestLoading by remember { mutableStateOf(false) }
     var pageLoading by remember { mutableStateOf(false) }
+    var pageRendered by remember { mutableStateOf(false) }
     var linkSheetUrl by remember { mutableStateOf<String?>(null) }
     var suggestJob by remember { mutableStateOf<Job?>(null) }
     val focusRequester = remember { FocusRequester() }
@@ -185,6 +196,7 @@ fun SearchScreen(
         pageLoading = false
         linkSheetUrl = null
         searchFocused = false
+        pageRendered = false
         if (prefs.autoKeyboard) {
             focusSearch()
         } else {
@@ -227,6 +239,12 @@ fun SearchScreen(
     }
 
     val searchUrl = submittedQuery?.let { Engines.searchUrl(engine, it, prefs.region, prefs.noAi) }
+
+    // A fresh WebView (new engine, or first search after home) starts with a blank
+    // page — reset so the loading placeholder shows until the engine renders.
+    LaunchedEffect(engine.id) {
+        pageRendered = false
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -287,11 +305,24 @@ fun SearchScreen(
                             url = searchUrl,
                             openLinksExternally = prefs.openLinksExternally,
                             clearDataOnExit = prefs.clearWebDataOnExit,
-                        onPageStarted = { pageLoading = true },
-                            onPageFinished = { pageLoading = false },
+                            onPageStarted = { pageLoading = true },
+                            onPageFinished = {
+                                pageLoading = false
+                                pageRendered = true
+                            },
                             onExternalOpen = { openExternal(it) },
                             onLinkContext = { linkSheetUrl = it },
                         )
+                    }
+                    // Chatbot-style placeholder: covers the blank WebView until the
+                    // engine's page finishes rendering (fresh loads only — in-page
+                    // navigations keep the previous page visible, browser-style).
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = pageLoading && !pageRendered,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        LoadingResultsPlaceholder(engine = engine)
                     }
                 }
             }
@@ -607,6 +638,56 @@ private fun EmptyState(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Chatbot-style loading placeholder shown while the engine's page renders. */
+@Composable
+private fun LoadingResultsPlaceholder(engine: SearchEngine) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ThinkingDots()
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Loading results from ${engine.name}…",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Three pulsing dots, staggered like an AI-chat "thinking" indicator. */
+@Composable
+private fun ThinkingDots() {
+    val transition = rememberInfiniteTransition(label = "thinkingDots")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(3) { index ->
+            val alpha by transition.animateFloat(
+                initialValue = 0.25f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 500,
+                        delayMillis = index * 150,
+                        easing = LinearEasing,
+                    ),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "dot$index",
+            )
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha)),
+            )
         }
     }
 }
