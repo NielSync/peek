@@ -107,6 +107,7 @@ repository is built automatically by GitHub Actions.
 
 | Version | Notes |
 |---|---|
+| 1.12 | Optional "Preload results while typing" mode (off by default) for instant search vs stability |
 | 1.11 | Chatbot-style loading animation replaces the blank screen on slow results; Hide-AI locked to official routes only |
 | 1.10 | Brave/Bing Hide-AI reverted after on-device testing (experience worse); engine change now loads results in the background with WebView lifecycle hygiene |
 | 1.8 | No-AI mode uses the dedicated noai.duckduckgo.com endpoint; WebView render-process crash recovery (no more hung loading after restore) |

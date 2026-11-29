@@ -147,6 +147,14 @@ fun SettingsScreen(
                 onChange = { scope.launch { repository.setAutoKeyboard(it) } },
             )
             SwitchRow(
+                title = "Preload results while typing",
+                supporting = "Loads the results page in the background as you type for instant " +
+                    "search — sends partial queries to the engine. Off = load only when " +
+                    "searching (slower, more stable)",
+                checked = prefs.preloadResults,
+                onChange = { scope.launch { repository.setPreloadResults(it) } },
+            )
+            SwitchRow(
                 title = "Remember searches",
                 supporting = "Keeps a private recent-search list on this device",
                 checked = prefs.rememberSearches,

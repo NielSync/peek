@@ -19,6 +19,7 @@ data class PeekPrefs(
     val suggestEngineId: String? = null,
     val autoKeyboard: Boolean = true,
     val noAi: Boolean = false,
+    val preloadResults: Boolean = false,
     val rememberSearches: Boolean = true,
     val clearWebDataOnExit: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -36,6 +37,7 @@ class PrefsRepository(private val context: Context) {
         val SUGGEST_ENGINE = stringPreferencesKey("suggest_engine_id")
         val AUTO_KEYBOARD = booleanPreferencesKey("auto_keyboard")
         val NO_AI = booleanPreferencesKey("no_ai")
+        val PRELOAD_RESULTS = booleanPreferencesKey("preload_results")
         val REMEMBER_SEARCHES = booleanPreferencesKey("remember_searches")
         val CLEAR_WEB_DATA = booleanPreferencesKey("clear_web_data")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -54,6 +56,7 @@ class PrefsRepository(private val context: Context) {
             },
             autoKeyboard = p[Keys.AUTO_KEYBOARD] ?: true,
             noAi = p[Keys.NO_AI] ?: false,
+            preloadResults = p[Keys.PRELOAD_RESULTS] ?: false,
             rememberSearches = p[Keys.REMEMBER_SEARCHES] ?: true,
             clearWebDataOnExit = p[Keys.CLEAR_WEB_DATA] ?: true,
             themeMode = p[Keys.THEME_MODE]?.let { mode ->
@@ -85,6 +88,10 @@ class PrefsRepository(private val context: Context) {
     /** Hide AI features where the engine supports a URL switch (DDG, Google). */
     suspend fun setNoAi(value: Boolean) =
         context.dataStore.edit { it[Keys.NO_AI] = value }
+
+    /** Preload the results page while typing (opt-in; off = load on search only). */
+    suspend fun setPreloadResults(value: Boolean) =
+        context.dataStore.edit { it[Keys.PRELOAD_RESULTS] = value }
 
     suspend fun setRememberSearches(value: Boolean) =
         context.dataStore.edit { it[Keys.REMEMBER_SEARCHES] = value }

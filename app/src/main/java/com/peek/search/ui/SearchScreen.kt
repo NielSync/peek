@@ -134,6 +134,8 @@ fun SearchScreen(
     var pageRendered by remember { mutableStateOf(false) }
     var linkSheetUrl by remember { mutableStateOf<String?>(null) }
     var suggestJob by remember { mutableStateOf<Job?>(null) }
+    var preloadUrl by remember { mutableStateOf<String?>(null) }
+    var preloadJob by remember { mutableStateOf<Job?>(null) }
     val focusRequester = remember { FocusRequester() }
     val suggestClient = remember { SuggestClient() }
 
@@ -149,6 +151,27 @@ fun SearchScreen(
     fun onQueryChange(newQuery: String) {
         query = newQuery
         suggestJob?.cancel()
+        preloadJob?.cancel()
+        if (newQuery.isBlank()) {
+            suggestions = emptyList()
+            suggestLoading = false
+            // Leaving the typed query entirely: drop any un-committed preload
+            // (unless committed results are on screen — they stay).
+            if (submittedQuery == null) preloadUrl = null
+            return
+        }
+        // Opt-in background preload: once typing settles, start loading the
+        // results page so submitting feels instant. The dots placeholder covers
+        // it until it renders. Off = results load only on search (old behavior).
+        if (prefs.preloadResults && newQuery.trim() != submittedQuery) {
+            preloadJob = scope.launch {
+                delay(600)
+                val settled = newQuery.trim()
+                if (settled.isNotEmpty() && settled != submittedQuery) {
+                    preloadUrl = Engines.searchUrl(engine, settled, prefs.region, prefs.noAi)
+                }
+            }
+        }
         if (!prefs.showSuggestions || newQuery.isBlank()) {
             suggestions = emptyList()
             suggestLoading = false
@@ -178,6 +201,8 @@ fun SearchScreen(
         suggestions = emptyList()
         suggestLoading = false
         searchFocused = false
+        preloadJob?.cancel()
+        preloadUrl = null
         hideKeyboard()
         if (prefs.rememberSearches) scope.launch { repository.addRecent(trimmed) }
     }
@@ -242,8 +267,11 @@ fun SearchScreen(
 
     // A fresh WebView (new engine, or first search after home) starts with a blank
     // page — reset so the loading placeholder shows until the engine renders.
-    LaunchedEffect(engine.id) {
+    // A stale preload URL from the previous engine/region/AI setting is dropped.
+    LaunchedEffect(engine.id, prefs.region, prefs.noAi) {
         pageRendered = false
+        preloadJob?.cancel()
+        preloadUrl = null
     }
 
     Scaffold(
@@ -288,7 +316,8 @@ fun SearchScreen(
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
-                if (searchUrl == null) {
+                val activeUrl = searchUrl ?: preloadUrl
+                if (activeUrl == null) {
                     EmptyState(
                         engine = engine,
                         region = prefs.region,
@@ -298,11 +327,12 @@ fun SearchScreen(
                     )
                 } else {
                     // Fresh WebView per engine: switching engines starts clean, so one
-                    // engine never sees another's cookies or storage.
+                    // engine never sees another's cookies or storage. The URL is the
+                    // committed search, or the in-flight background preload.
                     key(engine.id) {
                         EngineWebView(
                             engine = engine,
-                            url = searchUrl,
+                            url = activeUrl,
                             openLinksExternally = prefs.openLinksExternally,
                             clearDataOnExit = prefs.clearWebDataOnExit,
                             onPageStarted = { pageLoading = true },
@@ -315,8 +345,8 @@ fun SearchScreen(
                         )
                     }
                     // Chatbot-style placeholder: covers the blank WebView until the
-                    // engine's page finishes rendering (fresh loads only — in-page
-                    // navigations keep the previous page visible, browser-style).
+                    // engine's page finishes rendering (fresh loads and preloads —
+                    // in-page navigations keep the previous page visible, browser-style).
                     androidx.compose.animation.AnimatedVisibility(
                         visible = pageLoading && !pageRendered,
                         enter = fadeIn(),
