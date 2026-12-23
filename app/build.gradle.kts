@@ -4,8 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-import java.util.Properties
-import java.io.FileInputStream
+import java.io.File
 
 android {
     namespace = "com.peek.search"
@@ -27,7 +26,7 @@ android {
     signingConfigs {
         create("release") {
             val storeFilePath = System.getenv("RELEASE_STORE_FILE")
-            if (!storeFilePath.isNullOrBlank() && java.io.File(storeFilePath).exists()) {
+            if (!storeFilePath.isNullOrBlank() && File(storeFilePath).exists()) {
                 storeFile = file(storeFilePath)
                 storePassword = System.getenv("RELEASE_STORE_PASSWORD")
                 keyAlias = System.getenv("RELEASE_KEY_ALIAS")
@@ -47,7 +46,7 @@ android {
             // Personal sideload build: release keystore from CI env when present,
             // otherwise the debug keystore so the APK still installs.
             val releaseStore = System.getenv("RELEASE_STORE_FILE")
-            signingConfig = if (!releaseStore.isNullOrBlank() && java.io.File(releaseStore).exists()) {
+            signingConfig = if (!releaseStore.isNullOrBlank() && File(releaseStore).exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
