@@ -28,8 +28,32 @@ jobs:
       - name: Build release APK
         run: gradle assembleRelease --console=plain
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Resolve app package name
+        id: package
+        run: |
+          # Use the applicationId from app/build.gradle.kts (namespace as fallback)
+          # so the artifact is always named after the package, never a generic name.
+          pkg=$(sed -n 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+          if [ -z "$pkg" ]; then
+            pkg=$(sed -n 's/^[[:space:]]*namespace[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+          fi
+          if [ -z "$pkg" ]; then
+            echo "Could not resolve applicationId/namespace from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          echo "package=$pkg" >> "$GITHUB_OUTPUT"
+          echo "App package: $pkg"
+
+      - name: Name APK after the app package
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/${{ steps.package.outputs.package }}.apk"
+          ls -l dist
+
+      - name: Upload release APK artifact (direct file, not zipped)
+        uses: actions/upload-artifact@v7
         with:
-          name: peek-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          # archive: false ignores `name`; the uploaded file name becomes the artifact name.
+          path: dist/${{ steps.package.outputs.package }}.apk
+          archive: false
+          if-no-files-found: error
