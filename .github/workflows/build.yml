@@ -79,9 +79,6 @@ jobs:
         shell: bash
         run: gradle assembleRelease --console=plain
 
-      - name: Set up Android SDK (for apksigner)
-        uses: android-actions/setup-android@v3
-
       - name: Rename APK after app and verify signature
         shell: bash
         run: |
@@ -90,8 +87,14 @@ jobs:
           src="app/build/outputs/apk/release/app-release.apk"
           out="dist/${{ steps.app.outputs.slug }}-${{ steps.app.outputs.package }}-${{ steps.app.outputs.version }}.apk"
           cp "$src" "$out"
-          apksigner=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n1)
-          if [ -z "${apksigner:-}" ]; then apksigner=apksigner; fi
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          apksigner=$(find "$sdk_root/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n1)
+          if [ -z "${apksigner:-}" ]; then apksigner=$(command -v apksigner || true); fi
+          if [ -z "${apksigner:-}" ]; then
+            echo "::error::apksigner not found under $sdk_root/build-tools" >&2
+            ls -R "$sdk_root" 2>/dev/null | head -n 100 || true
+            exit 1
+          fi
           echo "Using apksigner: $apksigner"
           "$apksigner" verify --verbose --print-certs "$out" | tee apksigner-verify.txt
           echo "APK=$out" >> "$GITHUB_ENV"
